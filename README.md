@@ -49,7 +49,7 @@ Retrieves data from FoxESS Cloud API for solar inverters (e.g., used in Enpal sy
 
 ### Energy Reporting (optional)
 When enabled in the *Reporting* tab, the adapter derives period totals from the lifetime cumulative values returned by the API:
-- **`report.day.*`**: Today's generation, feed-in and grid consumption (kWh)
+- **`report.day.*`**: Today's generation, feed-in, grid consumption, PV energy, battery charge/discharge and load consumption (kWh)
 - **`report.week.*`**: This week's totals (kWh)
 - **`report.month.*`**: This month's totals (kWh)
 - **`report.year.*`**: This year's totals (kWh)
@@ -95,18 +95,16 @@ The adapter creates the following data points:
 - `foxesscloud.0.batTemperature` - Battery Temperature (°C)
 
 ### Energy Reporting (if enabled in the *Reporting* tab)
-- `foxesscloud.0.report.day.generation` - Today's PV Generation (kWh)
-- `foxesscloud.0.report.day.feedin` - Today's Feed-in Energy (kWh)
-- `foxesscloud.0.report.day.gridConsumption` - Today's Grid Consumption (kWh)
-- `foxesscloud.0.report.week.generation` - This Week's PV Generation (kWh)
-- `foxesscloud.0.report.week.feedin` - This Week's Feed-in Energy (kWh)
-- `foxesscloud.0.report.week.gridConsumption` - This Week's Grid Consumption (kWh)
-- `foxesscloud.0.report.month.generation` - This Month's PV Generation (kWh)
-- `foxesscloud.0.report.month.feedin` - This Month's Feed-in Energy (kWh)
-- `foxesscloud.0.report.month.gridConsumption` - This Month's Grid Consumption (kWh)
-- `foxesscloud.0.report.year.generation` - This Year's PV Generation (kWh)
-- `foxesscloud.0.report.year.feedin` - This Year's Feed-in Energy (kWh)
-- `foxesscloud.0.report.year.gridConsumption` - This Year's Grid Consumption (kWh)
+For each period `day`, `week`, `month` and `year` (shown for `day`):
+- `foxesscloud.0.report.day.generation` - Inverter output (AC) today (kWh)
+- `foxesscloud.0.report.day.feedin` - Feed-in Energy today (kWh)
+- `foxesscloud.0.report.day.gridConsumption` - Grid Consumption today (kWh)
+- `foxesscloud.0.report.day.pvEnergy` - PV Energy today incl. battery charging (kWh, created if reported by the device)
+- `foxesscloud.0.report.day.batCharge` - Battery Charge Energy today (kWh, created if reported by the device)
+- `foxesscloud.0.report.day.batDischarge` - Battery Discharge Energy today (kWh, created if reported by the device)
+- `foxesscloud.0.report.day.load` - Load Consumption today (kWh, created if reported by the device)
+
+See [Energy Reporting](#energy-reporting) for details.
 
 ### PV Power JSON Statistics (if enabled in the *Statistics* tab)
 - `foxesscloud.0.pvPowerJSON.daily` - Daily energy statistics (JSON format) - current week from Monday to Sunday
@@ -196,31 +194,41 @@ When *Enable energy reporting* is activated in the **Reporting** tab, the adapte
 
 ### How it works
 
-On each poll the adapter reads three lifetime values from the API:
-- `generation` — total energy generated since installation (kWh)
-- `feedin` — total energy fed into the grid since installation (kWh)
-- `gridConsumption` — total energy consumed from the grid since installation (kWh)
+On each poll the adapter reads the following lifetime values from the API:
+
+| API variable | Report state | Description |
+|--------------|--------------|-------------|
+| `generation` | `generation` | Energy delivered by the inverter (AC output) since installation |
+| `feedin` | `feedin` | Energy fed into the grid since installation |
+| `gridConsumption` | `gridConsumption` | Energy consumed from the grid since installation |
+| `PVEnergyTotal` | `pvEnergy` | Total PV energy produced, **including PV energy that charges the battery via DC** |
+| `chargeEnergyToTal` | `batCharge` | Energy charged into the battery |
+| `dischargeEnergyToTal` | `batDischarge` | Energy discharged from the battery |
+| `loads` | `load` | Energy consumed by the loads (house consumption) |
+
+The last four states (`pvEnergy`, `batCharge`, `batDischarge`, `load`) are only created if your device reports the corresponding value (for example, battery values are missing on inverters without a battery).
+
+> **Note:** On hybrid inverters with a battery, `generation` is lower than the PV production shown in the FoxESS app, because PV energy charging the battery directly (DC) is not part of the inverter's AC output. Use `pvEnergy` if you want the same value as in the FoxESS app.
 
 At the start of each period (new day / new ISO week / new calendar month / new year) the current lifetime values are stored as a baseline. The reported state value is always `current lifetime value − baseline`.
 
-Baselines are persisted in `report._baselines` so they survive adapter restarts.
+Baselines are persisted in `report._baselines` so they survive adapter restarts. For a variable that is reported for the first time (for example after updating the adapter), the baseline starts with the first reading, so the values of the current day / week / month / year are incomplete until the next period starts.
 
 ### Report States
 
+Each state exists for the periods `day`, `week` (ISO week), `month` and `year`. Example for `day`:
+
 | State | Description |
 |-------|-------------|
-| `foxesscloud.0.report.day.generation` | PV generation today (kWh) |
+| `foxesscloud.0.report.day.generation` | Inverter output today (kWh) |
 | `foxesscloud.0.report.day.feedin` | Energy fed into the grid today (kWh) |
 | `foxesscloud.0.report.day.gridConsumption` | Energy consumed from the grid today (kWh) |
-| `foxesscloud.0.report.week.generation` | PV generation this ISO week (kWh) |
-| `foxesscloud.0.report.week.feedin` | Feed-in this ISO week (kWh) |
-| `foxesscloud.0.report.week.gridConsumption` | Grid consumption this ISO week (kWh) |
-| `foxesscloud.0.report.month.generation` | PV generation this month (kWh) |
-| `foxesscloud.0.report.month.feedin` | Feed-in this month (kWh) |
-| `foxesscloud.0.report.month.gridConsumption` | Grid consumption this month (kWh) |
-| `foxesscloud.0.report.year.generation` | PV generation this year (kWh) |
-| `foxesscloud.0.report.year.feedin` | Feed-in this year (kWh) |
-| `foxesscloud.0.report.year.gridConsumption` | Grid consumption this year (kWh) |
+| `foxesscloud.0.report.day.pvEnergy` | PV energy produced today, incl. battery charging (kWh) |
+| `foxesscloud.0.report.day.batCharge` | Battery charge energy today (kWh) |
+| `foxesscloud.0.report.day.batDischarge` | Battery discharge energy today (kWh) |
+| `foxesscloud.0.report.day.load` | Load consumption today (kWh) |
+
+The same states are available under `report.week.*`, `report.month.*` and `report.year.*`.
 
 ## Privacy & Data Handling
 
@@ -231,6 +239,9 @@ Baselines are persisted in `report._baselines` so they survive adapter restarts.
 <!--
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (skvarel) Added PV energy (including DC battery charging), battery charge/discharge energy and load consumption to the energy reporting (`report.<period>.pvEnergy|batCharge|batDischarge|load`)
+
 ### 0.6.7 (2026-10-09)
 - (skvarel) Fixed repository checker warnings W5605 (outdated i18n keys) and updated @iobroker/testing to 6.3.0
 

@@ -314,6 +314,58 @@ const STATE_NAMES = {
 		uk: "Споживання з мережі",
 		"zh-cn": "电网消耗",
 	},
+	reportPvEnergy: {
+		en: "PV Energy (incl. battery charging)",
+		de: "PV-Energie (inkl. Batterieladung)",
+		ru: "Энергия ФЭС (включая заряд батареи)",
+		pt: "Energia FV (incl. carga da bateria)",
+		nl: "PV-energie (incl. batterijlading)",
+		fr: "Énergie PV (charge batterie incluse)",
+		it: "Energia FV (incl. carica batteria)",
+		es: "Energía FV (incl. carga de batería)",
+		pl: "Energia PV (z ładowaniem baterii)",
+		uk: "Енергія ФЕС (з зарядом батареї)",
+		"zh-cn": "光伏能量（含电池充电）",
+	},
+	reportBatCharge: {
+		en: "Battery Charge Energy",
+		de: "Batterie-Ladeenergie",
+		ru: "Энергия заряда батареи",
+		pt: "Energia de carga da bateria",
+		nl: "Batterij-laadenergie",
+		fr: "Énergie de charge batterie",
+		it: "Energia di carica batteria",
+		es: "Energía de carga de batería",
+		pl: "Energia ładowania baterii",
+		uk: "Енергія заряду батареї",
+		"zh-cn": "电池充电量",
+	},
+	reportBatDischarge: {
+		en: "Battery Discharge Energy",
+		de: "Batterie-Entladeenergie",
+		ru: "Энергия разряда батареи",
+		pt: "Energia de descarga da bateria",
+		nl: "Batterij-ontlaadenergie",
+		fr: "Énergie de décharge batterie",
+		it: "Energia di scarica batteria",
+		es: "Energía de descarga de batería",
+		pl: "Energia rozładowania baterii",
+		uk: "Енергія розряду батареї",
+		"zh-cn": "电池放电量",
+	},
+	reportLoad: {
+		en: "Load Consumption",
+		de: "Verbrauch (Last)",
+		ru: "Потребление нагрузки",
+		pt: "Consumo da carga",
+		nl: "Verbruik (belasting)",
+		fr: "Consommation de la charge",
+		it: "Consumo del carico",
+		es: "Consumo de la carga",
+		pl: "Zużycie odbiorników",
+		uk: "Споживання навантаження",
+		"zh-cn": "负载用电量",
+	},
 	reportBaselines: {
 		en: "Report Baselines (internal)",
 		de: "Berichts-Baselines (intern)",
@@ -328,6 +380,21 @@ const STATE_NAMES = {
 		"zh-cn": "报告基线（内部）",
 	},
 };
+
+/**
+ * Variables used for period reporting (day / week / month / year).
+ * Values are lifetime cumulative counters from the API; period totals are derived as deltas.
+ * `core` variables are always created; optional ones are created once the device reports a value.
+ */
+const REPORT_VARIABLES = [
+	{ id: "generation", apiVariable: "generation", nameKey: "reportGeneration", core: true },
+	{ id: "feedin", apiVariable: "feedin", nameKey: "reportFeedin", core: true },
+	{ id: "gridConsumption", apiVariable: "gridConsumption", nameKey: "reportGridConsumption", core: true },
+	{ id: "pvEnergy", apiVariable: "PVEnergyTotal", nameKey: "reportPvEnergy", core: false },
+	{ id: "batCharge", apiVariable: "chargeEnergyToTal", nameKey: "reportBatCharge", core: false },
+	{ id: "batDischarge", apiVariable: "dischargeEnergyToTal", nameKey: "reportBatDischarge", core: false },
+	{ id: "load", apiVariable: "loads", nameKey: "reportLoad", core: false },
+];
 
 class Foxesscloud extends utils.Adapter {
 	/**
@@ -352,11 +419,12 @@ class Foxesscloud extends utils.Adapter {
 			weekKey: null,
 			monthKey: null,
 			yearKey: null,
-			day: { generation: null, feedin: null, gridConsumption: null },
-			week: { generation: null, feedin: null, gridConsumption: null },
-			month: { generation: null, feedin: null, gridConsumption: null },
-			year: { generation: null, feedin: null, gridConsumption: null },
+			day: {},
+			week: {},
+			month: {},
+			year: {},
 		};
+		this.createdReportStates = new Set();
 
 		// PV Power JSON tracking
 		this.pvPowerJsonData = {
@@ -629,31 +697,10 @@ class Foxesscloud extends utils.Adapter {
 
 		// Create report states (day / week / month / year) calculated from lifetime deltas
 		if (this.config.enableReporting) {
-			const reportPeriodKeys = {
-				day: "reportPeriodDay",
-				week: "reportPeriodWeek",
-				month: "reportPeriodMonth",
-				year: "reportPeriodYear",
-			};
-			const reportVariables = [
-				{ id: "generation", nameKey: "reportGeneration" },
-				{ id: "feedin", nameKey: "reportFeedin" },
-				{ id: "gridConsumption", nameKey: "reportGridConsumption" },
-			];
-			const langs = ["en", "de", "ru", "pt", "nl", "fr", "it", "es", "pl", "uk", "zh-cn"];
-			for (const [period, periodKey] of Object.entries(reportPeriodKeys)) {
-				for (const variable of reportVariables) {
-					const name = {};
-					for (const lang of langs) {
-						const sep = lang === "zh-cn" ? "" : " ";
-						name[lang] = `${STATE_NAMES[periodKey][lang]}${sep}${STATE_NAMES[variable.nameKey][lang]}`;
-					}
-					await this.setObjectNotExistsAsync(`report.${period}.${variable.id}`, {
-						type: "state",
-						common: { name, type: "number", role: "value.energy", unit: "kWh", read: true, write: false },
-						native: {},
-					});
-				}
+			// Core report states are always created; optional ones (PV energy, battery, load)
+			// are created lazily once the device reports a value (see updateReportStates)
+			for (const variable of REPORT_VARIABLES.filter(v => v.core)) {
+				await this.createReportStates(variable);
 			}
 
 			// Internal state to persist report baselines across restarts
@@ -747,9 +794,7 @@ class Foxesscloud extends utils.Adapter {
 				"batTemperature",
 				"invTemperation",
 				"runningState",
-				"generation",
-				"feedin",
-				"gridConsumption",
+				...REPORT_VARIABLES.map(v => v.apiVariable),
 			];
 
 			const json = await this.makeApiRequest("/op/v0/device/real/query", "POST", {
@@ -938,23 +983,15 @@ class Foxesscloud extends utils.Adapter {
 			}
 
 			// Update report states from lifetime cumulative values
-			const generationLifetimeData = getDataPointByVariable("generation");
-			const feedinLifetimeData = getDataPointByVariable("feedin");
-			const gridConsumptionLifetimeData = getDataPointByVariable("gridConsumption");
-			if (
-				this.config.enableReporting &&
-				generationLifetimeData &&
-				generationLifetimeData.value !== undefined &&
-				feedinLifetimeData &&
-				feedinLifetimeData.value !== undefined &&
-				gridConsumptionLifetimeData &&
-				gridConsumptionLifetimeData.value !== undefined
-			) {
-				await this.updateReportStates(
-					generationLifetimeData.value,
-					feedinLifetimeData.value,
-					gridConsumptionLifetimeData.value,
-				);
+			if (this.config.enableReporting) {
+				const lifetimeValues = {};
+				for (const variable of REPORT_VARIABLES) {
+					const dataPoint = getDataPointByVariable(variable.apiVariable);
+					if (dataPoint && typeof dataPoint.value === "number" && Number.isFinite(dataPoint.value)) {
+						lifetimeValues[variable.id] = dataPoint.value;
+					}
+				}
+				await this.updateReportStates(lifetimeValues);
 			}
 
 			this.log.debug("Data successfully updated");
@@ -968,15 +1005,46 @@ class Foxesscloud extends utils.Adapter {
 	}
 
 	/**
+	 * Create the day/week/month/year report states for one report variable (idempotent).
+	 *
+	 * @param {{ id: string, nameKey: string }} variable - Report variable definition
+	 */
+	async createReportStates(variable) {
+		if (this.createdReportStates.has(variable.id)) {
+			return;
+		}
+		const reportPeriodKeys = {
+			day: "reportPeriodDay",
+			week: "reportPeriodWeek",
+			month: "reportPeriodMonth",
+			year: "reportPeriodYear",
+		};
+		const langs = ["en", "de", "ru", "pt", "nl", "fr", "it", "es", "pl", "uk", "zh-cn"];
+		for (const [period, periodKey] of Object.entries(reportPeriodKeys)) {
+			const name = {};
+			for (const lang of langs) {
+				const sep = lang === "zh-cn" ? "" : " ";
+				name[lang] = `${STATE_NAMES[periodKey][lang]}${sep}${STATE_NAMES[variable.nameKey][lang]}`;
+			}
+			await this.setObjectNotExistsAsync(`report.${period}.${variable.id}`, {
+				type: "state",
+				common: { name, type: "number", role: "value.energy", unit: "kWh", read: true, write: false },
+				native: {},
+			});
+		}
+		this.createdReportStates.add(variable.id);
+	}
+
+	/**
 	 * Update report states (day/week/month/year) from lifetime cumulative API values.
 	 * On period rollover the current value becomes the new baseline.
 	 * Current-period totals are written on every call.
 	 *
-	 * @param {number} generation - Lifetime generation energy in kWh
-	 * @param {number} feedin - Lifetime feed-in energy in kWh
-	 * @param {number} gridConsumption - Lifetime grid consumption energy in kWh
+	 * Only variables present in `lifetimeValues` are updated; others are skipped.
+	 *
+	 * @param {Record<string, number>} lifetimeValues - Lifetime energy in kWh, keyed by report variable id
 	 */
-	async updateReportStates(generation, feedin, gridConsumption) {
+	async updateReportStates(lifetimeValues) {
 		const now = new Date();
 		const dayKey = this.getDateKey(now);
 		const weekKey = this.getWeekKey(now);
@@ -993,12 +1061,23 @@ class Foxesscloud extends utils.Adapter {
 			["year", yearKey, "yearKey"],
 		];
 
-		// On rollover: store the current reading as baseline for the new period
+		// On rollover: store the current readings as baselines for the new period
 		for (const [period, currentKey, keyField] of rollovers) {
 			if (b[keyField] !== currentKey) {
-				b[period] = { generation, feedin, gridConsumption };
+				b[period] = { ...lifetimeValues };
 				b[keyField] = currentKey;
 				baselinesChanged = true;
+			}
+		}
+
+		// Variables without a baseline yet (e.g. newly supported variables after an adapter update,
+		// or a value that was temporarily missing) start their baseline with the current reading
+		for (const [period] of rollovers) {
+			for (const [id, value] of Object.entries(lifetimeValues)) {
+				if (typeof b[period][id] !== "number") {
+					b[period][id] = value;
+					baselinesChanged = true;
+				}
 			}
 		}
 		if (baselinesChanged) {
@@ -1006,23 +1085,21 @@ class Foxesscloud extends utils.Adapter {
 		}
 
 		// Always write current running totals every poll
-		for (const [period] of rollovers) {
-			if (b[period].generation !== null) {
-				await this.setState(
-					`report.${period}.generation`,
-					parseFloat((generation - b[period].generation).toFixed(3)),
-					true,
-				);
-				await this.setState(
-					`report.${period}.feedin`,
-					parseFloat((feedin - b[period].feedin).toFixed(3)),
-					true,
-				);
-				await this.setState(
-					`report.${period}.gridConsumption`,
-					parseFloat((gridConsumption - b[period].gridConsumption).toFixed(3)),
-					true,
-				);
+		for (const variable of REPORT_VARIABLES) {
+			const value = lifetimeValues[variable.id];
+			if (value === undefined) {
+				continue;
+			}
+			await this.createReportStates(variable);
+			for (const [period] of rollovers) {
+				const baseline = b[period][variable.id];
+				if (typeof baseline === "number") {
+					await this.setState(
+						`report.${period}.${variable.id}`,
+						parseFloat((value - baseline).toFixed(3)),
+						true,
+					);
+				}
 			}
 		}
 		this.log.debug("Report states updated");
@@ -1041,10 +1118,10 @@ class Foxesscloud extends utils.Adapter {
 					weekKey: saved.weekKey ?? null,
 					monthKey: saved.monthKey ?? null,
 					yearKey: saved.yearKey ?? null,
-					day: saved.day ?? { generation: null, feedin: null, gridConsumption: null },
-					week: saved.week ?? { generation: null, feedin: null, gridConsumption: null },
-					month: saved.month ?? { generation: null, feedin: null, gridConsumption: null },
-					year: saved.year ?? { generation: null, feedin: null, gridConsumption: null },
+					day: saved.day ?? {},
+					week: saved.week ?? {},
+					month: saved.month ?? {},
+					year: saved.year ?? {},
 				};
 				this.log.debug("Report baselines restored from persisted state.");
 			} catch (e) {
