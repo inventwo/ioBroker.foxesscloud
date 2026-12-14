@@ -239,7 +239,7 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 <!--
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.0 (2026-12-14)
 - (skvarel) Added PV energy (including DC battery charging), battery charge/discharge energy and load consumption to the energy reporting (`report.<period>.pvEnergy|batCharge|batDischarge|load`)
 
 ### 0.6.7 (2026-10-09)
@@ -253,9 +253,6 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 
 ### 0.6.4 (2026-06-10)
 - (skvarel) Added meta object types for adapter and instance namespace
-
-### 0.6.3 (2026-06-05)
-- (skvarel) Fixed repository checker error E0036
 
 ## Older changes
 - [CHANGELOG_OLD.md](CHANGELOG_OLD.md)

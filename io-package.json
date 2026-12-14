@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "foxesscloud",
-    "version": "0.6.7",
+    "version": "0.7.0",
     "news": {
+      "0.7.0": {
+        "en": "Added PV energy (including DC battery charging), battery charge/discharge energy and load consumption to the energy reporting (`report.<period>.pvEnergy|batCharge|batDischarge|load`)",
+        "de": "PV-Energie (einschließlich DC-Laden), Akku-Lade-/Entladeenergie und Lastverbrauch zur Energieberichterstattung hinzugefügt (`Bericht. <period>.PV-Energie | BATLADE | BAT-ENTLADUNG | LOAD`)",
+        "ru": "В энергетическую отчетность («отчет») добавлена фотоэлектрическая энергия (включая зарядку аккумуляторов постоянного тока), энергия заряда/разряда аккумуляторов и потребление нагрузки. <period>.PVEnergy | Зарядка партии | Разрядка летучих мышей | Нагрузка»)",
+        "pt": "Adicionou energia fotovoltaica (incluindo carga DC), energia de carga/descarga e consumo de carga ao relatório de energia (`relatório. <period>.pv Energy | BAT Charge|BAT Charge|Load`)",
+        "nl": "PV-energie (inclusief opladen van DC-batterijen), energie voor het opladen/ontladen van batterijen en het verbruik van de belasting toegevoegd aan de energierapportage (`rapport. <period>.pv Energie | Batlading | Bat-ontlading | Laad`)",
+        "fr": "Ajout de l'énergie photovoltaïque (y compris la recharge des batteries en courant continu), de l'énergie de charge/décharge et de la consommation au rapport énergétique (« rapport »). <period>.pvEnergy|BatCharge|BatDischarge|Load`)",
+        "it": "Aggiunti energia fotovoltaica (inclusa la ricarica DC), energia di carica/scarica e consumo di carico al report energetico (`report. <period>.pvenergy|BatCharge|BatScarica|Load`)",
+        "es": "Añadió energía fotovoltaica (incluida la carga de baterías en corriente continua), energía de carga/descarga y consumo de carga al informe de energía (`informe). <period>.P Energía|BatCharge|Batdescarga`)",
+        "pl": "Dodano energię fotowoltaiczną (w tym ładowanie akumulatora prądem stałym), energię ładowania/rozładowania akumulatora i zużycie obciążenia do raportu energetycznego („raport. <period>.pvenergy|Batcharge|Rozładowanie bat|Load`)",
+        "uk": "Додана фотоелектрична енергія (включаючи зарядку акумулятора постійного струму), енергія заряду/розряду акумулятора та споживання навантаження до звіту про енергію (`звіт. <period>.pVenergy|Акумуляторна батарея|Розрядка акумуляторної батареї|Завантаження`)",
+        "zh-cn": "在能源报告（“报告”）中增加了光伏能量（包括直流电池充电）、电池充电/放电能量和负载消耗。<period>.pvenergy|batcharge|batdischarge|load`)"
+      },
       "0.6.7": {
         "en": "Fixed repository checker warnings W5605 (outdated i18n keys) and updated @iobroker/testing to 6.3.0",
         "de": "Repository-Checker warnt W5605 (veraltete I18n-Schlüssel) und @iobroker /testing auf 6.3.0",
@@ -80,19 +93,6 @@
         "pl": "Documented Open API rate limit (na klucz API, wiele instancji) w zakładce README i admin General\nMigrowane zasady projektu z GitHub Copilot do zasad kursora",
         "uk": "Документований ліміт швидкості відкритого API (для ключа API, кількох екземплярів) у вкладці README та адміністратора\nМиттєві правила проекту від GitHub Copilot до правил Cursor",
         "zh-cn": "在 README 和 admin General 标签中记录了打开 API 速率限制( 按 API 键, 多例)\n从 GitHub 副驾驶到光标规则"
-      },
-      "0.6.1": {
-        "en": "Revised config and i18n",
-        "de": "Überarbeitetes Config und i18n",
-        "ru": "Пересмотренный конфигуратор и i18n",
-        "pt": "Configuração revista e i18n",
-        "nl": "Herziene configuratie en i18n",
-        "fr": "Config et i18n révisés",
-        "it": "Configurazione revisionata e i18n",
-        "es": "Config revisado e i18n",
-        "pl": "Zmieniony plik konfiguracyjny i i18n",
-        "uk": "Переглянуто налаштування та i18n",
-        "zh-cn": "订正配置和i18n"
       }
     },
     "titleLang": {

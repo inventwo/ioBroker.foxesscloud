@@ -1,4 +1,7 @@
 # Older changes
+## 0.6.3 (2026-06-05)
+- (skvarel) Fixed repository checker error E0036
+
 ## 0.6.2 (2026-06-02)
 - (skvarel) Documented Open API rate limit (per API key, multiple instances) in README and admin General tab
 - (skvarel) Migrated project rules from GitHub Copilot to Cursor rules
