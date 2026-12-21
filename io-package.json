@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "foxesscloud",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "news": {
+      "0.8.1": {
+        "en": "Raised the minimum js-controller requirement to 7.0.7",
+        "de": "Mindestanforderung an JS-Controller auf 7.0.7 erhöht",
+        "ru": "Повысили минимальное требование к js-контроллеру до 7.0.7",
+        "pt": "Aumentou o requisito mínimo do js-controller para 7.0.7",
+        "nl": "De minimale vereiste voor js-controllers verhoogd naar 7.0.7",
+        "fr": "L'exigence minimale requise pour JS-Controller est passée à 7.0.7",
+        "it": "Aumentato il requisito minimo di js-controller a 7.0.7",
+        "es": "Aumentó el requisito mínimo de controlador js a 7.0.7",
+        "pl": "Podniesiono minimalne wymagania kontrolera js do 7.0.7",
+        "uk": "Піднято мінімальну вимогу js-контролера до 7.0.7",
+        "zh-cn": "将 js-controller 的最低要求提高到 7.0.7"
+      },
       "0.8.0": {
         "en": "Created missing parent channel objects for `report`, `report.day|week|month|year` and `pvPowerJSON` so the admin health check no longer reports missing folders",
         "de": "Fehlende Parent-Channel-Objekte für `report`, `report.day|week|month|year` und `PvPowerJSON`, sodass der Admin-Health-Check fehlende Ordner nicht mehr meldet",
@@ -80,19 +93,6 @@
         "pl": "Dodano typy metaobiektów dla adaptera i instancji przestrzeni nazw",
         "uk": "Додано типи об'єктів метаданих для перетворення та простору імен",
         "zh-cn": "添加适配器和实例命名空间的元对象类型"
-      },
-      "0.6.3": {
-        "en": "Fixed repository checker error E0036",
-        "de": "Fixed Repository Checker Fehler E0036",
-        "ru": "Ошибка проверки хранилища E0036",
-        "pt": "Erro de verificação do repositório fixo E0036",
-        "nl": "Fout in vaste repository-checker E0036",
-        "fr": "Erreur de vérification du dépôt fixe E0036",
-        "it": "Risolto errore di controllo repository E0036",
-        "es": "Error del repositorio fijo E0036",
-        "pl": "Błąd sprawdzania repozytorium stałe E0036",
-        "uk": "Виправлено помилку репозиторійного чекера E0036",
-        "zh-cn": "固定仓库检查器错误 E0036"
       }
     },
     "titleLang": {

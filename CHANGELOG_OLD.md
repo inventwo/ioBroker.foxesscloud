@@ -1,4 +1,8 @@
 # Older changes
+## 0.6.5 (2026-08-20)
+
+- (skvarel) Fixed repository checker warnings W9008 by aligning .gitignore with tracked test, .env.example and .vscode/settings.json files
+
 ## 0.6.4 (2026-06-10)
 
 - (skvarel) Added meta object types for adapter and instance namespace
