@@ -253,6 +253,10 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 <!--
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (skvarel) Raised the minimum js-controller requirement to 7.0.7 (repository checker E1057)
+
 ### 0.8.0 (2026-12-21)
 
 - (skvarel) Created missing parent channel objects for `report`, `report.day|week|month|year` and `pvPowerJSON` so the admin health check no longer reports missing folders
