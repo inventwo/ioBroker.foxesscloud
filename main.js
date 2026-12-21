@@ -366,6 +366,32 @@ const STATE_NAMES = {
 		uk: "Споживання навантаження",
 		"zh-cn": "负载用电量",
 	},
+	reportChannel: {
+		en: "Energy Reporting",
+		de: "Energie-Reporting",
+		ru: "Энергетическая отчётность",
+		pt: "Relatório de energia",
+		nl: "Energierapportage",
+		fr: "Rapport énergétique",
+		it: "Report energetico",
+		es: "Informe de energía",
+		pl: "Raport energetyczny",
+		uk: "Енергетична звітність",
+		"zh-cn": "能源报告",
+	},
+	pvPowerJsonChannel: {
+		en: "PV Power JSON Statistics",
+		de: "PV-Leistungs-JSON-Statistiken",
+		ru: "Статистика мощности ФЭС (JSON)",
+		pt: "Estatísticas de potência FV (JSON)",
+		nl: "PV-vermogen JSON-statistieken",
+		fr: "Statistiques de puissance PV (JSON)",
+		it: "Statistiche di potenza FV (JSON)",
+		es: "Estadísticas de potencia FV (JSON)",
+		pl: "Statystyki mocy PV (JSON)",
+		uk: "Статистика потужності ФЕС (JSON)",
+		"zh-cn": "光伏功率 JSON 统计",
+	},
 	reportBaselines: {
 		en: "Report Baselines (internal)",
 		de: "Berichts-Baselines (intern)",
@@ -697,6 +723,9 @@ class Foxesscloud extends utils.Adapter {
 
 		// Create report states (day / week / month / year) calculated from lifetime deltas
 		if (this.config.enableReporting) {
+			// Parent channels must exist before the states below them (admin health check)
+			await this.ensureReportChannels();
+
 			// Core report states are always created; optional ones (PV energy, battery, load)
 			// are created lazily once the device reports a value (see updateReportStates)
 			for (const variable of REPORT_VARIABLES.filter(v => v.core)) {
@@ -713,6 +742,8 @@ class Foxesscloud extends utils.Adapter {
 
 		// Create JSON states for PV power statistics
 		if (this.config.enablePvPowerJSON) {
+			await this.ensureChannel("pvPowerJSON", STATE_NAMES.pvPowerJsonChannel);
+
 			if (this.config.pvPowerJSON_daily) {
 				await this.setObjectNotExistsAsync("pvPowerJSON.daily", {
 					type: "state",
@@ -1005,6 +1036,37 @@ class Foxesscloud extends utils.Adapter {
 	}
 
 	/**
+	 * Create a channel object if it does not exist yet.
+	 *
+	 * @param {string} id - Object id relative to the adapter namespace
+	 * @param {ioBroker.StringOrTranslated} name - Channel name
+	 */
+	async ensureChannel(id, name) {
+		await this.setObjectNotExistsAsync(id, {
+			type: "channel",
+			common: { name },
+			native: {},
+		});
+	}
+
+	/**
+	 * Create the report channel and the day/week/month/year period channels.
+	 * Required so nested report states have a folder/channel above them.
+	 */
+	async ensureReportChannels() {
+		const reportPeriodKeys = {
+			day: "reportPeriodDay",
+			week: "reportPeriodWeek",
+			month: "reportPeriodMonth",
+			year: "reportPeriodYear",
+		};
+		await this.ensureChannel("report", STATE_NAMES.reportChannel);
+		for (const [period, periodKey] of Object.entries(reportPeriodKeys)) {
+			await this.ensureChannel(`report.${period}`, STATE_NAMES[periodKey]);
+		}
+	}
+
+	/**
 	 * Create the day/week/month/year report states for one report variable (idempotent).
 	 *
 	 * @param {{ id: string, nameKey: string }} variable - Report variable definition
@@ -1013,6 +1075,7 @@ class Foxesscloud extends utils.Adapter {
 		if (this.createdReportStates.has(variable.id)) {
 			return;
 		}
+		await this.ensureReportChannels();
 		const reportPeriodKeys = {
 			day: "reportPeriodDay",
 			week: "reportPeriodWeek",
