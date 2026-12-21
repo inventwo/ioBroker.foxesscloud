@@ -1,4 +1,8 @@
 # Older changes
+## 0.6.4 (2026-06-10)
+
+- (skvarel) Added meta object types for adapter and instance namespace
+
 ## 0.6.3 (2026-06-05)
 - (skvarel) Fixed repository checker error E0036
 

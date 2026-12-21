@@ -253,8 +253,7 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 <!--
 	### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 0.8.0 (2026-12-21)
 
 - (skvarel) Created missing parent channel objects for `report`, `report.day|week|month|year` and `pvPowerJSON` so the admin health check no longer reports missing folders
 
@@ -273,10 +272,6 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 ### 0.6.5 (2026-08-20)
 
 - (skvarel) Fixed repository checker warnings W9008 by aligning .gitignore with tracked test, .env.example and .vscode/settings.json files
-
-### 0.6.4 (2026-06-10)
-
-- (skvarel) Added meta object types for adapter and instance namespace
 
 ## Older changes
 

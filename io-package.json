@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "foxesscloud",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "news": {
+      "0.8.0": {
+        "en": "Created missing parent channel objects for `report`, `report.day|week|month|year` and `pvPowerJSON` so the admin health check no longer reports missing folders",
+        "de": "Fehlende Parent-Channel-Objekte für `report`, `report.day|week|month|year` und `PvPowerJSON`, sodass der Admin-Health-Check fehlende Ordner nicht mehr meldet",
+        "ru": "Созданы недостающие объекты родительского канала для `report`, `report.day|week|month|year` и `PVPowerJSON`, поэтому проверка работоспособности администратора больше не сообщает об отсутствующих папках",
+        "pt": "Criou objetos de canal pai ausentes para `report`, `report.day|week|mês|ano` e `PVPowerJSON` para que o admin não relate mais pastas perdidas",
+        "nl": "Ontbrekende bovenliggende kanaalobjecten aangemaakt voor `report`, `report.day|week|month|year` en `PVPowerJSON`, zodat de gezondheidscontrole van de beheerder niet langer ontbrekende mappen rapporteert",
+        "fr": "Les objets de chaîne parent ont été créés pour `report`, `report.day|week|month|year` et `PVPowerJSON` afin que le bilan de santé de l'administrateur ne signale plus de dossiers manquants",
+        "it": "Ha creato oggetti mancanti per `report`, `report.day|week|month|year` e `pvPowerJSON` in modo che l'admin health check non segnala più cartelle mancanti",
+        "es": "Creó objetos de canal principal que faltaban para `report`, `report.day|week|month|year` y `PVPowerJSON`, por lo que el control de estado del administrador ya no informa",
+        "pl": "Utworzono brakujące obiekty kanału nadrzędnego dla `report`, `report.day|week|month|year` i `PvPowerJSON`, więc kontrola stanu administratora nie zgłasza już brakujących folderów",
+        "uk": "Створено відсутні об'єкти батьківського каналу для `report`, `report.day|week|month|year` та `pvpowerJSON`, щоб перевірка стану адміністратора більше не повідомляла про відсутні папки",
+        "zh-cn": "为 “报告”、“report.day|week|month|year” 和 “pvpowerJSON” 创建了缺失的父频道对象，因此管理员运行状况检查不再报告丢失的文件夹"
+      },
       "0.7.0": {
         "en": "Added PV energy (including DC battery charging), battery charge/discharge energy and load consumption to the energy reporting (`report.<period>.pvEnergy|batCharge|batDischarge|load`)",
         "de": "PV-Energie (einschließlich DC-Laden), Akku-Lade-/Entladeenergie und Lastverbrauch zur Energieberichterstattung hinzugefügt (`Bericht. <period>.PV-Energie | BATLADE | BAT-ENTLADUNG | LOAD`)",
@@ -80,19 +93,6 @@
         "pl": "Błąd sprawdzania repozytorium stałe E0036",
         "uk": "Виправлено помилку репозиторійного чекера E0036",
         "zh-cn": "固定仓库检查器错误 E0036"
-      },
-      "0.6.2": {
-        "en": "Documented Open API rate limit (per API key, multiple instances) in README and admin General tab\nMigrated project rules from GitHub Copilot to Cursor rules",
-        "de": "Dokumentierte Open API Rate Limit (pro API-Schlüssel, mehrere Instanzen) in README und admin General Tab\nGeförderte Projektregeln von GitHub Copilot zu Cursor-Regeln",
-        "ru": "Задокументированный лимит скорости Open API (на ключ API, несколько экземпляров) в вкладке README и admin General\nМиграционные правила проекта от GitHub Copilot до Cursor",
-        "pt": "Documentado Open API rate limit (por chave de API, várias instâncias) em README e admin\nRegras de projeto modificadas do Copiloto GitHub para as regras do Cursor",
-        "nl": "Gedocumenteerd Open API tarieflimiet (per API-sleutel, meerdere gevallen) in README en admin Algemeen tabblad\nMigrated project regels van GitHub Copilot naar Cursor regels",
-        "fr": "Documenté Ouvrir la limite de taux d'API (par clé d'API, plusieurs instances) dans README et l'onglet général d'administration\nRègles de projet modifiées du copilote GitHub aux règles Cursor",
-        "it": "Limite di frequenza API aperta (per chiave API, istanze multiple) nella scheda README e admin\nRegole di progetto migrate da GitHub Copilot a regole Cursor",
-        "es": "Limite de tasa de API abierta documentado (por clave de API, múltiples instancias) en la pestaña README y admin General\nMigrated project rules from GitHub Copilot to Cursor rules",
-        "pl": "Documented Open API rate limit (na klucz API, wiele instancji) w zakładce README i admin General\nMigrowane zasady projektu z GitHub Copilot do zasad kursora",
-        "uk": "Документований ліміт швидкості відкритого API (для ключа API, кількох екземплярів) у вкладці README та адміністратора\nМиттєві правила проекту від GitHub Copilot до правил Cursor",
-        "zh-cn": "在 README 和 admin General 标签中记录了打开 API 速率限制( 按 API 键, 多例)\n从 GitHub 副驾驶到光标规则"
       }
     },
     "titleLang": {
