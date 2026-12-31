@@ -281,7 +281,7 @@ The same states are available under `report.week.*`, `report.month.*` and `repor
 
 MIT License
 
-Copyright (c) 2026 skvarel <skvarel@inventwo.com>
+Copyright (c) 2026-2027 skvarel <skvarel@inventwo.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
